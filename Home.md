@@ -2,7 +2,7 @@
 
 ### [Using the Code Generator](https://github.com/dchenk/msgp/wiki/Using-the-Code-Generator)
 
-### [Type Mapping with MessagePack](http://github.com/dchenk/msgp/wiki/Type-Mapping-Rules)
+### [Type Mapping with MessagePack](http://github.com/dchenk/msgp/wiki/Type-Mapping-with-MessagePack)
 
 ### [Using Extensions](http://github.com/dchenk/msgp/wiki/Using-Extensions)
 
