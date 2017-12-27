@@ -12,8 +12,8 @@ $ go get -u -t github.com/dchenk/msgp
 First, create a new directory in your `GOPATH` with a `main.go` file inside.
 
 ```
-$ mkdir -p $GOPATH/src/msgp-demo
-$ cd $GOPATH/src/msgp-demo
+$ mkdir -p $GOPATH/src/msgp-example
+$ cd $GOPATH/src/msgp-example
 $ touch main.go
 ```
 
@@ -22,56 +22,60 @@ Then open `main.go` in your editor and add the following:
 ```go
 package main
 
-import (
-    "fmt"
-)
+import "fmt"
 
 //go:generate msgp
 
-type Foo struct {
-    Bar string  `msg:"bar"`
-    Baz float64 `msg:"baz"`
+func main() {
+	fmt.Println("Nothing to do yet...")
 }
 
-func main() {
-    fmt.Println("Nothing to see here yet!")
+type Foo struct {
+	Bar string  `msg:"bar"`
+	Baz float64 `msg:"baz"`
 }
 ```
 
-(You can verify that this builds and runs with `$ go build && ./msgp-demo`.)
+(You can verify that this builds and runs with `$ go build && ./msgp-example`.)
 
 Now let's add some methods to `Foo` by running `go generate`:
 
 ```
 $ go generate
-======== MessagePack Code Generator =======
+======= MessagePack Code Generating =======
 >>> Input: "main.go"
->>> Wrote and formatted "main_gen.go"
->>> Wrote and formatted "main_gen_test.go"
-$ ls
-main.go			main_gen.go		main_gen_test.go
+>>> Writing file "main_gen.go"
+>>> Writing file "main_gen_test.go"
+```
+Two files were generated, one giving the type `Foo` additional methods and the other containing automatically generated tests for the generated file.
+
+You can run the tests along with the benchmarks:
+```
 $ go test -v -bench .
 === RUN   TestMarshalUnmarshalFoo
 --- PASS: TestMarshalUnmarshalFoo (0.00s)
 === RUN   TestEncodeDecodeFoo
 --- PASS: TestEncodeDecodeFoo (0.00s)
+goos: darwin
+goarch: amd64
+pkg: msgp-example
+BenchmarkMarshalMsgFoo-8   	50000000	        33.6 ns/op	      32 B/op	       1 allocs/op
+BenchmarkAppendMsgFoo-8    	100000000	        14.4 ns/op	1315.92 MB/s	       0 B/op	       0 allocs/op
+BenchmarkUnmarshalFoo-8    	30000000	        47.5 ns/op	 399.89 MB/s	       0 B/op	       0 allocs/op
+BenchmarkEncodeFoo-8       	50000000	        30.0 ns/op	 633.83 MB/s	       0 B/op	       0 allocs/op
+BenchmarkDecodeFoo-8       	20000000	        74.5 ns/op	 255.14 MB/s	       0 B/op	       0 allocs/op
 PASS
-BenchmarkMarshalMsgFoo-8	20000000	        97.9 ns/op	      32 B/op	       1 allocs/op
-BenchmarkAppendMsgFoo-8 	30000000	        41.4 ns/op	 458.43 MB/s	       0 B/op	       0 allocs/op
-BenchmarkUnmarshalFoo-8 	20000000	        94.7 ns/op	 200.57 MB/s	       0 B/op	       0 allocs/op
-BenchmarkEncodeFoo-8    	20000000	        57.2 ns/op	 332.15 MB/s	       0 B/op	       0 allocs/op
-BenchmarkDecodeFoo-8    	10000000	       135 ns/op	 140.50 MB/s	       0 B/op	       0 allocs/op
-ok  	msgp-demo	9.712s
+ok  	msgp-example	10.373s
 ```
 
 Let's break down what happened here:
 
-- `go generate` scanned each file in `msgp-demo` for a `go:generate` directive.
+- `go generate` scanned each file in `msgp-example` for a `go:generate` directive.
 - `//go:generate msgp` was found in main.go, which caused `$GOFILE` to be set to `main.go`
 - `msgp` was invoked by `go generate`, and it parsed `$GOFILE` and extracted type declarations.
 - `msgp` created `main_gen.go`, which contains all of the generated methods, and `main_gen_test.go`, which has tests and benchmarks for each generated method.
 
-The key takeaway here is that `msgp` works on a *per-file*, not a *per-package* basis. (You can, however, invoke the code generator on an entire directory at once by passing a directory path using the `-file` flag.)
+The key takeaway here is that `msgp` works on a *per-file*, not a *per-package* basis. You can, however, invoke the code generator on an entire directory at once by passing a directory path using the `-file` flag.
 
 There are a couple reasons why we designed `msgp` to operate on files rather than on go packages:
  - Integration with build tools like `make` is dead simple.
@@ -85,9 +89,8 @@ Let's look at the generated code in `main_gen.go`:
 ```go
 package main
 
-// NOTE: THIS FILE WAS PRODUCED BY THE
-// MSGP CODE GENERATION TOOL (github.com/dchenk/msgp)
-// DO NOT EDIT
+// THIS FILE WAS PRODUCED BY THE MSGP CODE GENERATION TOOL (github.com/dchenk/msgp).
+// DO NOT EDIT.
 
 import (
 	"github.com/dchenk/msgp/msgp"
@@ -97,18 +100,18 @@ import (
 func (z *Foo) DecodeMsg(dc *msgp.Reader) (err error) {
 	var field []byte
 	_ = field
-	var isz uint32
-	isz, err = dc.ReadMapHeader()
+	var zb0001 uint32
+	zb0001, err = dc.ReadMapHeader()
 	if err != nil {
 		return
 	}
-	for isz > 0 {
-		isz--
+	for zb0001 > 0 {
+		zb0001--
 		field, err = dc.ReadMapKeyPtr()
 		if err != nil {
 			return
 		}
-		switch msgp.UnsafeString(field) {
+		switch string(field) {
 		case "bar":
 			z.Bar, err = dc.ReadString()
 			if err != nil {
@@ -135,7 +138,7 @@ func (z Foo) EncodeMsg(en *msgp.Writer) (err error) {
 	// write "bar"
 	err = en.Append(0x82, 0xa3, 0x62, 0x61, 0x72)
 	if err != nil {
-		return err
+		return
 	}
 	err = en.WriteString(z.Bar)
 	if err != nil {
@@ -144,7 +147,7 @@ func (z Foo) EncodeMsg(en *msgp.Writer) (err error) {
 	// write "baz"
 	err = en.Append(0xa3, 0x62, 0x61, 0x7a)
 	if err != nil {
-		return err
+		return
 	}
 	err = en.WriteFloat64(z.Baz)
 	if err != nil {
@@ -170,18 +173,18 @@ func (z Foo) MarshalMsg(b []byte) (o []byte, err error) {
 func (z *Foo) UnmarshalMsg(bts []byte) (o []byte, err error) {
 	var field []byte
 	_ = field
-	var isz uint32
-	isz, bts, err = msgp.ReadMapHeaderBytes(bts)
+	var zb0001 uint32
+	zb0001, bts, err = msgp.ReadMapHeaderBytes(bts)
 	if err != nil {
 		return
 	}
-	for isz > 0 {
-		isz--
+	for zb0001 > 0 {
+		zb0001--
 		field, bts, err = msgp.ReadMapKeyZC(bts)
 		if err != nil {
 			return
 		}
-		switch msgp.UnsafeString(field) {
+		switch string(field) {
 		case "bar":
 			z.Bar, bts, err = msgp.ReadStringBytes(bts)
 			if err != nil {
@@ -203,6 +206,7 @@ func (z *Foo) UnmarshalMsg(bts []byte) (o []byte, err error) {
 	return
 }
 
+// Msgsize returns an upper bound estimate of the number of bytes occupied by the serialized message
 func (z Foo) Msgsize() (s int) {
 	s = 1 + 4 + msgp.StringPrefixSize + len(z.Bar) + 4 + msgp.Float64Size
 	return
