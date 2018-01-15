@@ -21,23 +21,23 @@ If you want to run the generator with the default options, all you need to inclu
 The following flags are supported:
 
  - `-o` - output file name (default is `{input}_gen.go`)
- - `-file` - input file name (default is `$GOFILE`, which are set by the `go generate` command)
- - `-io` - satisfy the `msgp.Decodable` and `msgp.Encodable` interfaces (default is `true`)
+ - `-src` - input file name or directory (default is `$GOFILE` set by the `go generate` command)
+ - `-io` - satisfy the `msgp.Decoder` and `msgp.Encoder` interfaces (default is `true`)
  - `-marshal` - satisfy the `msgp.Marshaler` and `msgp.Unmarshaler` interfaces (default is `true`)
  - `-tests` - generate tests and benchmarks (default is `true`)
 
 Provided that you have `msgp` and the `go generate` tool installed, all you should have to do is run `go generate` in the same directory as your source file to invoke the generator.
 
-For example, if you want the output file to be called `stuff.go` and you don't want to satisfy the `msgp.Decodable` and `msgp.Encodable` interfaces or generate tests, you would instead use:
+For example, if you want the output file to be called `stuff.go` and you don't want to satisfy the `msgp.Decoder` and `msgp.Encoder` interfaces or generate tests, you would instead use:
 ```
 //go:generate msgp -o=stuff.go -io=false -tests=false
 ```
 
 #### Invoking the Generator Manually
 
-If you want to run the generator without using `go generate`, the `-file` flag becomes non-optional. If you wanted to run the generator on `my_types.go`, then you would run, in the source directory (assuming `msgp` was installed and $GOBIN is in your $PATH):
+If you want to run the generator without using `go generate`, you must use the `-src` flag. If you wanted to run the generator on the file `my_types.go`, then from the source directory you would run (assuming `msgp` is installed and in your $PATH):
 ```bash
-msgp -file=my_types.go
+msgp -src=my_types.go
 ```
 which would generate `my_types_gen.go` and `my_types_gen_test.go`.
 
