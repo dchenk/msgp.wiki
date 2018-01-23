@@ -75,7 +75,7 @@ Let's break down what happened here:
 - `msgp` was invoked by `go generate`, and it parsed `$GOFILE` and extracted type declarations.
 - `msgp` created `main_gen.go`, which contains all of the generated methods, and `main_gen_test.go`, which has tests and benchmarks for each generated method.
 
-The key takeaway here is that `msgp` works on a *per-file*, not a *per-package* basis. You can, however, invoke the code generator on an entire directory at once by passing a directory path using the `-file` flag.
+The key takeaway here is that `msgp` works on a *per-file*, not a *per-package* basis. You can, however, invoke the code generator on an entire directory at once by passing a directory path using the `-src` flag.
 
 There are a couple reasons why we designed `msgp` to operate on files rather than on go packages:
  - Integration with build tools like `make` is dead simple.
