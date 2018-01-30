@@ -37,13 +37,13 @@ Like JSON, MessagePack has no notion of strongly-typed data structures. `msgp` e
 
 ##### Rule 1: Keys are string-able
 
-`msgp` does not support decoding maps with keys that are not "string-able" (either `str` or `bin` type, although `str` is preferred.)
+`msgp` does not support decoding maps with keys that are not "string-able" (either `str` or `bin` type, although `str` is preferred).
 
-You can still manually decode arbitrary maps with the primitives built into the library.
+You can still manually decode arbitrary maps with the helpers built into the library.
 
 ##### Rule 2: Map-to-Struct decoding is an Intersect
 
-The generated implementations of `msgp.Unmarshaler` and `msgp.Decodable` decode the *intersection* of the map being decoded and the map represented by the struct. One of the most important consequences of this is that **it is perfectly valid for a decode operation to not mutate the method receiver and return no error.**
+The generated implementations of `msgp.Unmarshaler` and `msgp.Decoder` decode the *intersection* of the map being decoded and the map represented by the struct. One of the most important consequences of this is that *it is perfectly valid for a decode operation to not mutate the method receiver and return no error.*
 
 For example, let's assume we have the following type:
 ```go
@@ -62,7 +62,7 @@ The following objects would all be legal to decode for the `Thing` type:
 
 Users should take care to reset the values of objects that are repeatedly decoded in order to avoid conflating a previously decoded value with a new one.
 
-The advantage to such a "forgiving" decoding algorithm is that the user can change `struct` definitions in production and still maintain some level of backwards-compatibility with previously-encoded values.
+The advantage to such a forgiving decoding algorithm is that the user can change `struct` definitions in production and still maintain some level of backwards-compatibility with previously-encoded values.
 
 ##### Rule 3: Tuple-to-Struct
 
