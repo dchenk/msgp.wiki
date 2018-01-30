@@ -31,6 +31,8 @@ When decoding, it is legal to decode a 32-bit float on the wire as a Go `float64
 
 `msgp` will not allow an `int8`, `int16`, `int32`, or `int64` on the wire to be decoded into an unsigned integer like `uint32`. Ideally, all implementations of the MessagePack standard would preserve unsigned integers as unsigned and signed integers as signed when encoding, but most current implementations by default encode non-negative integers as unsigned integers. The `msgp` runtime library is therefore able to decode unsigned integers into signed integers, if there is no overflow.
 
+`msgp` has a built-in type called `msgp.Number` that can represent a MessagePack `int`, `uint`, `float32`, and `float64`. If you are decoding objects serialized by other libraries into Go objects using `msgp`, you may want to use `msgp.Number` instead of a specific numeric type.
+
 ### Structs, Maps, and Arrays
 
 Like JSON, MessagePack has no notion of strongly-typed data structures. `msgp` encodes Go `struct` objects as MessagePack maps by default, but it can also encode them as tuples (ordered arrays). Decoding maps into Go `struct`s can present some peculiar edge cases.
