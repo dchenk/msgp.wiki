@@ -40,7 +40,7 @@ The next step to using an extension with `msgp` is registering the extension wit
 In order for the code generator to recognize that you want a type to be treated as a `msgp.Extension` instead if its concrete type, you must annotate the field with `"extension"` directly:
 ```go
 type Thing struct {
-    Num Numbers `msg:"num,extension"`
+    Num Numbers `msgp:"num,extension"`
 }
 
 type Numbers [4]float64
@@ -51,42 +51,35 @@ func (n *Numbers) MarshalBinaryTo(b []byte) error { /* ... */ }
 func (n *Numbers) UnmarshalBinary(b []byte) error { /* ... */ }
 ```
 
-### A Worked Example
+### An Example
 
 ```go
 package main
 
-import (
-    "github.com/dchenk/msgp/msgp"
-)
+import "github.com/dchenk/msgp/msgp"
 
 func init() {
-    // Registering an extension is as simple as matching the
-    // appropriate type number with a function that initializes
-    // a freshly-allocated object of that type
+    // Registering an extension is as simple as matching the appropriate type number
+    // with a function that initializes a freshly-allocated object of that type.
     msgp.RegisterExtension(99, func() msgp.Extension { return new(RGBA) } )
 }
 
-// RGBA will be the concrete type
-// of our new extension
+// RGBA will be the concrete type of our new extension.
 type RGBA [4]byte
 
-// Here, we'll pick an arbitrary number between
-// 0 and 127 that isn't already in use
+// Here, we pick a number between 0 and 127 that isn't already in use.
 func (r *RGBA) ExtensionType() int8 { return 99 }
 
-// We'll always use 4 bytes to encode the data
+// We'll always use 4 bytes to encode the data.
 func (r *RGBA) Len() int { return 4 }
 
-// MarshalBinaryTo simply copies the value
-// of the bytes into 'b'
+// MarshalBinaryTo simply copies the values of the bytes into slice b.
 func (r *RGBA) MarshalBinaryTo(b []byte) error {
     copy(b, (*r)[:])
     return nil
 }
 
-// UnmarshalBinary copies the value of 'b'
-// into the RGBA object. (We might want to add
+// UnmarshalBinary copies the value of b into the RGBA object. (We might want to add
 // a sanity check here later that len(b)==4.)
 func (r *RGBA) UnmarshalBinary(b []byte) error {
     copy((*r)[:], b)
@@ -97,15 +90,15 @@ func (r *RGBA) UnmarshalBinary(b []byte) error {
 Once we've written the boilerplate above, using our new type is as simple as:
 ```go
 type ColoredBox struct {
-    Height int  `msg:"height`
-    Width  int  `msg:"width"`
-    Color  RGBA `msg:"color,extension"`
+    Height int  `msgp:"height`
+    Width  int  `msgp:"width"`
+    Color  RGBA `msgp:"color,extension"`
 }
 ```
 
-Additionally, if we decide we want `RGBA` represented a particular way
-in JSON, all we need to do is implement the `json.Marshaler` interface,
-and the translator methods will use this over a more generic representation:
+Additionally, if we decide we want `RGBA` represented a particular way in JSON, all we
+need to do is implement the `json.Marshaler` interface, and the translator methods will
+use this over a more generic representation:
 ```go
 func (r *RGBA) MarshalJSON() ([]byte, error) {
     b := *r
