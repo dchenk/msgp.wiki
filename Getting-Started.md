@@ -31,21 +31,21 @@ func main() {
 }
 
 type Foo struct {
-	Bar string  `msg:"bar"`
-	Baz float64 `msg:"baz"`
+	Bar string  `msgp:"bar"`
+	Baz float64 `msgp:"baz"`
 }
 ```
 
 (You can verify that this builds and runs with `$ go build && ./msgp-example`.)
 
-Now let's add some methods to `Foo` by running `go generate`:
+Now let’s add some methods to `Foo` by running `go generate`:
 
 ```
 $ go generate
 ======= MessagePack Code Generating =======
->>> Input: "main.go"
->>> Writing file "main_gen.go"
->>> Writing file "main_gen_test.go"
+   Input: main.go
+   Writing file: main_gen.go
+   Writing file: main_gen_test.go
 ```
 Two files were generated, one giving the type `Foo` additional methods and the other containing automatically generated tests for the generated file.
 
@@ -59,33 +59,33 @@ $ go test -v -bench .
 goos: darwin
 goarch: amd64
 pkg: msgp-example
-BenchmarkMarshalMsgFoo-8   	50000000	        33.6 ns/op	      32 B/op	       1 allocs/op
-BenchmarkAppendMsgFoo-8    	100000000	        14.4 ns/op	1315.92 MB/s	       0 B/op	       0 allocs/op
-BenchmarkUnmarshalFoo-8    	30000000	        47.5 ns/op	 399.89 MB/s	       0 B/op	       0 allocs/op
-BenchmarkEncodeFoo-8       	50000000	        30.0 ns/op	 633.83 MB/s	       0 B/op	       0 allocs/op
-BenchmarkDecodeFoo-8       	20000000	        74.5 ns/op	 255.14 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMarshalMsgFoo-8   	50000000	        32.7 ns/op	      32 B/op	       1 allocs/op
+BenchmarkAppendMsgFoo-8    	100000000	        14.0 ns/op	1360.15 MB/s	       0 B/op	       0 allocs/op
+BenchmarkUnmarshalFoo-8    	30000000	        47.3 ns/op	 401.42 MB/s	       0 B/op	       0 allocs/op
+BenchmarkEncodeFoo-8       	50000000	        29.2 ns/op	 649.59 MB/s	       0 B/op	       0 allocs/op
+BenchmarkDecodeFoo-8       	20000000	        69.5 ns/op	 273.50 MB/s	       0 B/op	       0 allocs/op
 PASS
-ok  	msgp-example	10.373s
+ok  	msgp-example	10.534s
 ```
 
-Let's break down what happened here:
+Let’s break down what happened here:
 
-- `go generate` scanned each file in `msgp-example` for a `go:generate` directive.
-- `//go:generate msgp` was found in main.go, which caused `$GOFILE` to be set to `main.go`
-- `msgp` was invoked by `go generate`, and it parsed `$GOFILE` and extracted type declarations.
-- `msgp` created `main_gen.go`, which contains all of the generated methods, and `main_gen_test.go`, which has tests and benchmarks for each generated method.
+ - `go generate` scanned each file in `msgp-example` for a `go:generate` directive.
+ - `//go:generate msgp` was found in main.go, which caused `$GOFILE` to be set to `main.go` for the code generator.
+ - `msgp` was invoked by `go generate`. The `$GOFILE` was parsed, and type declarations were extracted.
+ - `msgp` created `main_gen.go`, which contains all of the generated methods, and `main_gen_test.go`, which has tests and benchmarks for each generated method.
 
-The key takeaway here is that `msgp` works on a *per-file*, not a *per-package* basis. You can, however, invoke the code generator on an entire directory at once by passing a directory path using the `-src` flag.
+The key takeaway here is that `msgp` works on a *per-file*, not a *per-package*, basis. You can invoke the code generator on an entire directory at once by passing a directory path using the `-src` flag.
 
 There are a couple reasons why we designed `msgp` to operate on files rather than on go packages:
- - Integration with build tools like `make` is dead simple.
- - Reading one file is much faster than reading a whole directory. The `msgp` tool itself typically runs in less time than the `go generate` tool takes just to find the directive.
+ - Integration with build tools like `make` is simple.
+ - Reading one file is much faster than reading a whole directory.
 
- Our suggestion is that users put types requiring code generation in their own file (say, `wiretypes.go`), and put `//go:generate msgp` at the top. However, other workflows are possible.
+You may find it useful to put types requiring code generation in their own file, and put `//go:generate msgp` at the top of that file.
 
-Let's look at the generated code in `main_gen.go`:
+Let’s look at the generated code in `main_gen.go`:
 
-(Note: the interfaces that the code generator implements are stable, but the code that it generates in order to implement those interfaces has changed over time in order to provide performance and stability improvements. Don't be alarmed if you see output that's different from what is listed below.)
+(Note: the interfaces that the code generator implements are stable, but the code that it generates in order to implement those interfaces has changed over time in order to provide performance and stability improvements. Don’t be alarmed if you see output that’s different from what is listed below.)
 ```go
 package main
 
@@ -228,7 +228,7 @@ The "memory interfaces" are interfaces through which chunks of memory (`[]byte`,
 
 ##### [`msgp.Marshaler`](https://godoc.org/github.com/dchenk/msgp/msgp#Marshaler)
 
-Go veterans will notice that `msgp.Marshaler` differs slightly from the conventional `Marshaler` interfaces in the standard library (`json.Marshaler` and friends) in that it takes a `[]byte` as its first and only argument. The semantics of `msgp.Marshaler` dictate that it return a slice that is the concatenation of the input slice and the body of the object itself, and that it is allowed to use the memory between `len` and `cap` if at all possible. In practice, this allows for zero-allocation marshaling. (If you don't happen to have a slice lying around that you can use, you can always pass a `nil` slice, and a new slice will be allocated for you.) There is a similar set of zero-allocation APIs in the standard library's `strconv` package.
+Go veterans will notice that `msgp.Marshaler` differs slightly from the conventional `Marshaler` interfaces in the standard library (such as `json.Marshaler`) in that it takes a `[]byte` as its first and only argument. The semantics of `msgp.Marshaler` dictate that it return a slice that is the concatenation of the input slice and the body of the object itself, and that it is allowed to use the memory between `len` and `cap` if at all possible. In practice, this allows for zero-allocation marshaling. If you don’t happen to have a slice lying around that you can use, you can always pass a `nil` slice so that a new slice is allocated for you. There is a similar set of zero-allocation APIs in the standard library’s `strconv` package.
 
 ```go
 foo1 := Foo{ /* ... */ }
@@ -250,7 +250,7 @@ fmt.Printf("foo2 is encoded as %x\n", data)
 
 As you may have already guessed, the `msgp.Unmarshaler` interface is simply the inverse of the `msgp.Marshaler` interface. The returned `[]byte` should be a sub-slice of the argument slice pointing to the memory not yet consumed.
 
-For example, here's a convoluted way to switch the values contained in two structs:
+For example, here’s a convoluted way to switch the values contained in two structs:
 ```go
 foo1 := Foo{ /* ... */ }
 foo2 := Foo{ /* ... */ }
