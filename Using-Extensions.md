@@ -1,12 +1,12 @@
-One of the most useful features of MessagePack is its support for arbitrary type system extensions. `msgp` uses MessagePack's extension features to add support for Go's `time.Time`, `complex64`, and `complex128` types. Additionally, `msgp` allows users to define their own extension types.
+One of the most useful features of MessagePack is its support for arbitrary type system extensions. `msgp` uses MessagePack’s extension features to add support for Go’s `time.Time`, `complex64`, and `complex128` types. Additionally, `msgp` allows users to define their own extension types.
 
-On the wire, a MessagePack `ext` is simply a tuple of (`int8`, `[]byte`), where the `int8` maps to a particular application-defined type.
+On the wire, a MessagePack `ext` is simply a tuple of {`int8`, `[]byte`}, where the `int8` maps to a particular application-defined type.
 
 ### The `Extension` interface
 
 The first step to implementing your own MessagePack type is implementing the `msgp.Extension` interface for that type:
 ```go
-type Extension interface {
+type Extension Interface {
     ExtensionType() int8
     Len() int
     MarshalBinaryTo([]byte) error
@@ -16,7 +16,7 @@ type Extension interface {
 
 ##### `ExtensionType()`
 
-`ExtensionType()` should always return the same value for a given concrete type, and simply identifies the type of the object whose data follows. **Keep in mind that `msgp` uses types 3, 4, and 5 for `complex64`, `complex128`, and `time.Time`, respectively, and that types < 0 are reserved by the MessagePack spec.**
+`ExtensionType()` should always return the same value for a given concrete type and simply identifies the type of the object whose data follows. **Keep in mind that `msgp` uses types 3, 4, and 5 for `complex64`, `complex128`, and `time.Time`, respectively, and that types < 0 are reserved by the MessagePack spec.**
 
 ##### `Len()`
 
@@ -24,7 +24,7 @@ type Extension interface {
 
 ##### `MarshalBinaryTo([]byte)`
 
-`MarshalBinaryTo([]byte)` should put the binary-encoded value of the object into the supplied `[]byte`. It will always be the case that the length of the supplied `[]byte` is whatever `Len()` returned.
+`MarshalBinaryTo([]byte)` should put the binary-encoded value of the object into the supplied `[]byte`. The length of the given `[]byte` will always be whatever `Len()` returned.
 
 ##### `UnmarshalBinary([]byte)`
 
@@ -32,8 +32,8 @@ type Extension interface {
 
 ### Registering Extensions
 
-The next step to using an extension with `msgp` is registering the extension with the package during initialization. Although this step is optional, it is highly recommended, as it allows the decoding of
-`interface{}` to return the appropriate concrete type when it recognizes the extension type, and it also allows the JSON translation to use the canonical JSON form of your object when translating. (Bonus points if your type already implements the `json.Marshaler` interface.)
+The next step to using an extension with `msgp` is registering the extension with the package during initialization. Although this step is optional, it is highly recommended as it allows the decoding of
+`interface{}` to return the appropriate concrete type when it recognizes the extension type, and it allows the JSON translation to use the canonical JSON form of your object when translating. (Bonus points if your type already implements the `json.Marshaler` interface.)
 
 ### Generating Code
 
@@ -61,10 +61,10 @@ import "github.com/dchenk/msgp/msgp"
 func init() {
     // Registering an extension is as simple as matching the appropriate type number
     // with a function that initializes a freshly-allocated object of that type.
-    msgp.RegisterExtension(99, func() msgp.Extension { return new(RGBA) } )
+    msgp.RegisterExtension(99, func() msgp.Extension { return new(RGBA) })
 }
 
-// RGBA will be the concrete type of our new extension.
+// RGBA will be the concrete type of our extension.
 type RGBA [4]byte
 
 // Here, we pick a number between 0 and 127 that isn't already in use.
@@ -87,7 +87,7 @@ func (r *RGBA) UnmarshalBinary(b []byte) error {
 }
 ```
 
-Once we've written the boilerplate above, using our new type is as simple as:
+Once we’ve written the boilerplate above, using our new type is as simple as:
 ```go
 type ColoredBox struct {
     Height int  `msgp:"height`
