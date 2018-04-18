@@ -88,7 +88,10 @@ For smaller objects, tuple encoding can yield serious performance improvements.
 ##### Shim
 
 ```go
-//msgp:shim Enum as:string using:(Enum).String/parseString
+
+//go:generate msgp
+
+//msgp:shim Enum as:string using:(Enum).String/parseString mode:convert
 
 type Enum byte
 
@@ -131,7 +134,7 @@ func parseString(s string) Enum {
 }
 ```
 
-The `shim` directive lets you inline a type-conversion function for a user-defined type in order to have it encode and decode differently than the default for its concrete type. In the example above, we're using the `shim` directive to translate a `const-iota` block into strings for encoding and decoding. Note that the `as:` argument must take a "base" type (a built-in, `[]byte`, `interface{}`, `msgp.Extension` or a type already processed by the code generator.)
+The `shim` directive lets you inline a type-conversion function for a user-defined type in order to have it encode and decode differently than the default for its concrete type. In the example above, we're using the `shim` directive to translate a `const-iota` block into strings for encoding and decoding. Note that the `as:` argument must take a "base" type (a built-in, `[]byte`, `interface{}`, `msgp.Extension` or a type already processed by the code generator.) The mode can be either "convert" or "cast" and defaults to "cast" if not set.
 
 ### Pass-Specific Directives
 
