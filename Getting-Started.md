@@ -99,7 +99,6 @@ import (
 // DecodeMsg implements msgp.Decoder
 func (z *Foo) DecodeMsg(dc *msgp.Reader) (err error) {
 	var field []byte
-	_ = field
 	var zb0001 uint32
 	zb0001, err = dc.ReadMapHeader()
 	if err != nil {
@@ -172,7 +171,6 @@ func (z Foo) MarshalMsg(b []byte) (o []byte, err error) {
 // UnmarshalMsg implements msgp.Unmarshaler
 func (z *Foo) UnmarshalMsg(bts []byte) (o []byte, err error) {
 	var field []byte
-	_ = field
 	var zb0001 uint32
 	zb0001, bts, err = msgp.ReadMapHeaderBytes(bts)
 	if err != nil {
